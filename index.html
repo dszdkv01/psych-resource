@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Мой ресурсный рюкзак</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Comfortaa', 'Roboto', sans-serif;
+      background: var(--bg);
+      color: #1a365d;
+      padding: 20px;
+      background-attachment: fixed;
+    }
+
+    .main-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 40px;
+      flex-wrap: wrap;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.6rem;
+      margin: 20px 0 30px;
+      color: #1e3a8a;
+      width: 100%;
+    }
+
+    .backpack-wrapper {
+      text-align: center;
+      width: 340px;
+      flex-shrink: 0;
+    }
+
+    .backpack {
+      width: 100%;
+      border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      transition: all 0.4s ease;
+      cursor: pointer;
+    }
+
+    .backpack:hover {
+      transform: scale(1.05);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+    }
+
+    .label {
+      margin-top: 12px;
+      background: rgba(255, 245, 180, 0.95);
+      color: #b45309;
+      padding: 10px 28px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.4rem;
+      display: inline-block;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      border: 3px solid #fcd34d;
+    }
+
+    .words-container {
+      display: flex;
+      gap: 30px;
+      flex: 1;
+      max-width: 900px;
+    }
+
+    .word-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .word {
+      padding: 10px 18px;
+      background: rgba(255,255,255,0.88);
+      border-radius: 50px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      border: 1px solid rgba(100,150,255,0.3);
+      text-align: center;
+      user-select: none;
+    }
+
+    .word:hover {
+      transform: translateY(-2px);
+      background: white;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .word.in-backpack {
+      opacity: 0.5;
+      pointer-events: none;
+      background: #e5e7eb;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 24px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 30px 100px rgba(0,0,0,0.35);
+    }
+
+    .modal-header {
+      padding: 24px 32px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to right, #3b82f6, #60a5fa);
+      color: white;
+      border-radius: 24px 24px 0 0;
+    }
+
+    .close-btn {
+      font-size: 2.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 32px;
+    }
+
+    .backpack-content {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .backpack-item {
+      padding: 10px 20px;
+      background: #eff6ff;
+      border-radius: 50px;
+      font-size: 1.05rem;
+      border: 1px solid #bfdbfe;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .backpack-item:hover {
+      background: #dbeafe;
+      transform: translateY(-2px);
+    }
+
+    .empty-text {
+      color: #6b7280;
+      font-style: italic;
+      text-align: center;
+      padding: 40px 0;
+      font-size: 1.2rem;
+      width: 100%;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #4b5563;
+      font-size: 0.95rem;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 1100px) {
+      .words-container {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .main-container {
+        gap: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<h1>На что я могу опереться?</h1>
+
+<div class="main-container">
+  <div class="words-container">
+    <!-- Левый список -->
+    <div class="word-list" id="leftList"></div>
+    <!-- Правый список -->
+    <div class="word-list" id="rightList"></div>
+  </div>
+
+  <div class="backpack-wrapper">
+    <div id="backpackContainer">
+      <img 
+        src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+        alt="Рюкзак" 
+        class="backpack"
+        id="backpack"
+      >
+      <div class="label">Мой ресурсный рюкзак</div>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Мой ресурсный рюкзак</h2>
+      <span class="close-btn" id="close">×</span>
+    </div>
+    <div class="modal-body">
+      <p style="text-align:center; color:#4b5563; margin-bottom:24px;">
+        Нажми на слово, чтобы вернуть его обратно
+      </p>
+      <div class="backpack-content" id="backpackContent">
+        <div class="empty-text">Пока здесь ничего нет…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Страница сделана Сыздыковом Д.С. 2026 год
+</div>
+
+<script>
+  const words = [
+    "Умение слушать, не перебивая",
+    "Принятие ребёнка без условий",
+    "Время, проведённое вместе",
+    "Спокойный диалог, а не давление",
+    "Самообладание",
+    "Умение справляться со стрессом",
+    "Осознание своих эмоций",
+    "Готовность признавать ошибки перед ребёнком",
+    "Чёткие, понятные правила",
+    "Последовательность в требованиях",
+    "Умение договариваться",
+    "Умение говорить «нет» без агрессии",
+    "Навык поддержки, а не контроля",
+    "Ответственность за свои решения",
+    "Уважение к труду",
+    "Честность",
+    "Пример здорового отношения к ошибкам",
+    "Понимание, что воспитание — процесс, а не результат",
+    "Поддержка второго родителя",
+    "Родственники",
+    "Школа как партнёр, а не враг",
+    "Специалисты (психолог, педагог) — как помощь, а не «последняя мера»",
+    "«Он должен быть таким, как я хочу»",
+    "Нереалистичные требования",
+    "Сравнение с другими детьми",
+    "Жизнь через достижения ребёнка",
+    "«Перерастёт само»",
+    "«Школа всё исправит»",
+    "«Строгость решит все проблемы»",
+    "«Главное — оценки»",
+    "Крик как способ воспитания",
+    "Наказания без объяснений",
+    "Манипуляции (стыд, страх, вина)",
+    "Игнорирование чувств ребёнка",
+    "Постоянная усталость",
+    "Отказ от помощи",
+    "Самопожертвование без границ"
+  ];
+
+  const leftList = document.getElementById('leftList');
+  const rightList = document.getElementById('rightList');
+  const backpack = document.getElementById('backpack');
+  const modal = document.getElementById('modal');
+  const closeBtn = document.getElementById('close');
+  const backpackContent = document.getElementById('backpackContent');
+
+  const backpackItems = new Set();
+
+  // Разделяем слова поровну на левый и правый список
+  const half = Math.ceil(words.length / 2);
+  const leftWords = words.slice(0, half);
+  const rightWords = words.slice(half);
+
+  leftWords.forEach(text => createWordElement(text, leftList));
+  rightWords.forEach(text => createWordElement(text, rightList));
+
+  function createWordElement(text, container) {
+    const word = document.createElement('div');
+    word.className = 'word';
+    word.textContent = text;
+    word.dataset.text = text;
+
+    word.addEventListener('click', () => {
+      if (backpackItems.has(text)) return; // уже в рюкзаке
+
+      // добавляем в рюкзак
+      const item = document.createElement('div');
+      item.className = 'backpack-item';
+      item.textContent = text;
+      item.dataset.text = text;
+      backpackContent.appendChild(item);
+      backpackItems.add(text);
+
+      // делаем слово серым и неактивным
+      word.classList.add('in-backpack');
+
+      // убираем надпись "пусто"
+      const empty = backpackContent.querySelector('.empty-text');
+      if (empty) empty.remove();
+    });
+
+    container.appendChild(word);
+  }
+
+  // Открытие рюкзака
+  backpack.addEventListener('click', () => {
+    modal.style.display = 'flex';
+  });
+
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.style.display = 'none';
+  });
+
+  // Возврат слова из рюкзака
+  backpackContent.addEventListener('click', (e) => {
+    const item = e.target.closest('.backpack-item');
+    if (!item) return;
+
+    const text = item.dataset.text;
+
+    // находим слово на странице и возвращаем его активность
+    const word = document.querySelector(`.word[data-text="${text}"]`);
+    if (word) {
+      word.classList.remove('in-backpack');
+    }
+
+    item.remove();
+    backpackItems.delete(text);
+
+    // если рюкзак пуст
+    if (backpackItems.size === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-text';
+      empty.textContent = 'Пока здесь ничего нет…';
+      backpackContent.appendChild(empty);
+    }
+  });
+</script>
+
+</body>
+</html>
